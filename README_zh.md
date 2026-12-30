@@ -23,16 +23,26 @@
 - 触控、背光调节、电池充电显示与外置 microSD/TF 卡读写正常
 - 附带 GKI 6.18 单平面 DRM 兼容补丁（`patches/0002-c4-drm-single-plane.patch`），可直接配合 [android_common_kernel_6.18_for_mt6765](https://github.com/coolzyd9107/android_common_kernel_6.18_for_mt6765) 云编译集成至 Android 17 GKI 6.18 镜像
 
-## 预编译下载（原厂 4.19 内核 + TWRP）
+## 预编译下载与刷入（原厂 4.19 内核）
 
-可直接前往 [Releases](../../releases) 页面下载已验证的**原厂内核 + TWRP** 镜像并刷入：
+可直接前往 [Releases](../../releases) 页面下载已验证的**原厂内核 + TWRP** 镜像。原厂 4.19 固件采用 Boot Header v2（不启用 `vendor_boot`），只需单刷 `boot_a` 即可：
 
 ```bash
 fastboot flash boot_a twrp-c4-stock-boot_a.img
 fastboot reboot recovery
 ```
 
-> **Android 17 GKI 6.18 用户注意**：切勿将本仓库 Release 中的原厂 4.19 内核 `boot_a.img` 直接刷到 GKI 6.18 系统上。请前往 [android_common_kernel_6.18_for_mt6765](https://github.com/coolzyd9107/android_common_kernel_6.18_for_mt6765/releases) 下载或云编译自带 TWRP 的 GKI 6.18 镜像。
+> 若设备仍处于未关闭 AVB 校验的纯原厂 `vbmeta`，需首次执行一次关闭校验（`fastboot --disable-verity --disable-verification flash vbmeta_a vbmeta_a.img`）；若此前已刷过禁用校验的 `vbmeta`（如已刷 GSI），直接单刷 `boot_a` 即可生效。
+>
+> **Android 17 GKI 6.18 用户注意**：切勿将本仓库 Release 中的原厂 4.19 内核 `boot_a.img` 直接刷到 GKI 6.18 系统上。请前往 [android_common_kernel_6.18_for_mt6765](https://github.com/coolzyd9107/android_common_kernel_6.18_for_mt6765/releases) 下载带 TWRP 的 GKI 6.18 镜像（`vendor_boot_a_twrp.img` + `vbmeta_a_twrp.img`）。
+
+## GitHub Actions 云编译
+
+本仓库内置 [`.github/workflows/build-twrp.yml`](.github/workflows/build-twrp.yml)，支持云端自动编译 `twrp-c4-stock-boot_a.img`（32 MiB）与 `ramdisk-recovery.cpio.zst`：
+
+1. 打开仓库 **Actions** 页面，选择 **Build KeenPlus C4 TWRP (Stock 4.19 Kernel)**。
+2. 点击 **Run workflow**（如需同步发布 Release，可选填 `release_tag`）。
+3. 构建完成后下载包含 `twrp-c4-stock-boot_a.img`、`ramdisk-recovery.cpio.zst` 与 `SHA256SUMS.txt` 的产物包。
 
 ## 从源码编译（`twrp-12.1`）
 

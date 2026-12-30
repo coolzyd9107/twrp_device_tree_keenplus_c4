@@ -23,16 +23,26 @@ Team Win Recovery Project (`twrp-12.1`) device tree for **KeenPlus C4** (`alps/C
 - Touch, display backlight control, battery charging, and microSD/TF card support
 - GKI 6.18 single-plane DRM compatibility patch (`patches/0002-c4-drm-single-plane.patch`) for integration with [android_common_kernel_6.18_for_mt6765](https://github.com/coolzyd9107/android_common_kernel_6.18_for_mt6765)
 
-## Prebuilt Releases
+## Prebuilt Releases & Flashing (Stock 4.19 Kernel)
 
-Download ready-to-flash **stock-kernel + TWRP** `boot` images from the [Releases](../../releases) page:
+Download ready-to-flash **stock-kernel + TWRP** `boot` images from the [Releases](../../releases) page. Because stock firmware uses Boot Header v2 (no `vendor_boot` partition), you only need to flash `boot_a`:
 
 ```bash
 fastboot flash boot_a twrp-c4-stock-boot_a.img
 fastboot reboot recovery
 ```
 
-> **For Android 17 GKI 6.18 users**: Do **not** flash the stock-4.19 TWRP `boot_a.img` over a GKI 6.18 installation. Use the GKI 6.18 releases in [android_common_kernel_6.18_for_mt6765](https://github.com/coolzyd9107/android_common_kernel_6.18_for_mt6765/releases) (where TWRP is integrated directly into GKI 6.18 `vendor_boot_a.img` or built automatically via its GitHub Actions workflow using this device tree repository).
+> If your device is on completely untouched stock `vbmeta` with AVB enabled, disable AVB verification once (`fastboot --disable-verity --disable-verification flash vbmeta_a vbmeta_a.img`); if AVB is already disabled (e.g. for GSI), flashing `boot_a` alone is sufficient.
+>
+> **For Android 17 GKI 6.18 users**: Do **not** flash the stock-4.19 TWRP `boot_a.img` over a GKI 6.18 installation. Use the GKI 6.18 releases in [android_common_kernel_6.18_for_mt6765](https://github.com/coolzyd9107/android_common_kernel_6.18_for_mt6765/releases) (`vendor_boot_a_twrp.img` + `vbmeta_a_twrp.img`).
+
+## Cloud Build (GitHub Actions)
+
+This repository includes [`.github/workflows/build-twrp.yml`](.github/workflows/build-twrp.yml) to automatically compile `twrp-c4-stock-boot_a.img` (32 MiB) and `ramdisk-recovery.cpio.zst` on GitHub Actions:
+
+1. Open the **Actions** tab and select **Build KeenPlus C4 TWRP (Stock 4.19 Kernel)**.
+2. Click **Run workflow** (optionally specify `release_tag` to publish a GitHub Release automatically).
+3. Download the build artifact containing `twrp-c4-stock-boot_a.img`, `ramdisk-recovery.cpio.zst`, and `SHA256SUMS.txt`.
 
 ## Building from Source (`twrp-12.1`)
 
