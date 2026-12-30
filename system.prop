@@ -1,0 +1,30 @@
+# Device C4 (MT6762 / MT6765) TWRP properties
+ro.product.board=k62v1_64_bsp
+ro.board.platform=mt6765
+ro.hardware=mt6762
+ro.sf.lcd_density=320
+ro.minui.pixel_format=BGRA_8888
+ro.vndk.version=31
+ro.product.first_api_level=33
+ro.board.first_api_level=30
+
+# A/B & Dynamic Partitions & Virtual A/B
+ro.build.ab_update=true
+ro.boot.dynamic_partitions=true
+ro.virtual_ab.enabled=true
+ro.virtual_ab.compression.enabled=true
+ro.virtual_ab.userspace.snapshots.enabled=true
+
+# USB ConfigFS
+sys.usb.configfs=1
+sys.usb.controller=musb-hdrc
+vendor.usb.controller=musb-hdrc
+sys.usb.ffs.aio_compat=0
+
+# FBEv2 Crypto
+ro.crypto.state=encrypted
+ro.crypto.type=file
+ro.crypto.metadata.enabled=true
+ro.crypto.uses_fs_ioc_add_encryption_key=true
+ro.crypto.volume.filenames_mode=aes-256-cts
+keymaster_ver=4.1

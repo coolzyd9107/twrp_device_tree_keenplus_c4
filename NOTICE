@@ -1,0 +1,24 @@
+================================================================================
+THIRD-PARTY NOTICES — TWRP Device Tree for KeenPlus C4
+================================================================================
+
+1. Device Tree Makefiles, Configuration & Scripts
+   - License: Apache License, Version 2.0 (see LICENSE)
+
+2. Recovery Patches (`patches/`)
+   - `0001-load-default-language-before-decrypt.patch` — GPL-3.0 / Apache-2.0
+     (compatible with upstream TeamWin `bootable/recovery`)
+   - `0002-c4-drm-single-plane.patch` — Apache-2.0
+     (for `bootable/recovery/minuitwrp/graphics_drm.cpp`)
+   - `patch_kernel_selinux.py` — Apache-2.0
+
+3. Prebuilt Stock Kernel & Device Tree Blob (`prebuilt/kernel`, `prebuilt/dtb/mt6765.dtb`)
+   - Extracted from KeenPlus C4 stock firmware (Linux 4.19.191, GPL-2.0-only),
+     with `patch_kernel_selinux.py` applied to `prebuilt/kernel`.
+
+4. Stock MediaTek Recovery Blobs (`recovery/root/`)
+   - `mtk_plpath_utils`, `android.hardware.boot@1.0-impl-1.2-mtkimpl.so`,
+     `android.hardware.fastboot@1.0-impl-mtk.so`, `libmtk_bsg.so`: extracted
+     from KeenPlus C4 stock firmware (Copyright MediaTek Inc. / OEM).
+   - `snapuserd`: AOSP (Apache-2.0).
+   - `DroidSansFallback.ttf`: Android Open Source Project (Apache-2.0).

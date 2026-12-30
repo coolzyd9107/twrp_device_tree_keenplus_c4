@@ -1,0 +1,14 @@
+diff --git a/minuitwrp/graphics_drm.cpp b/minuitwrp/graphics_drm.cpp
+index 1111111..2222222 100644
+--- a/minuitwrp/graphics_drm.cpp
++++ b/minuitwrp/graphics_drm.cpp
+@@ -71,7 +71,8 @@
+ 
+ #define NUM_MAIN 1
+ #define NUM_PLANES 4
+-#define DEFAULT_NUM_LMS 2
++// C4 exposes one primary DRM plane.
++#define DEFAULT_NUM_LMS 1
+ 
+ struct Crtc {
+   drmModeObjectProperties *props;

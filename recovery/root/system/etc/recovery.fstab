@@ -1,0 +1,12 @@
+# Android fstab file for C4 (MT6762 / MT6765) - TWRP 12.1
+# Dynamic partitions (logical, A/B slotselect)
+system      /system     ext4    ro      wait,slotselect,avb=vbmeta_system,logical,first_stage_mount,avb_keys=/avb/q-gsi.avbpubkey:/avb/r-gsi.avbpubkey:/avb/s-gsi.avbpubkey
+vendor      /vendor     ext4    ro      wait,slotselect,avb,logical,first_stage_mount
+product     /product    ext4    ro      wait,slotselect,avb,logical,first_stage_mount
+
+# Metadata & Userdata (FBEv2 + Metadata Encryption)
+/dev/block/by-name/md_udc       /metadata   ext4    noatime,nosuid,nodev,discard    wait,check,formattable,first_stage_mount
+/dev/block/by-name/userdata     /data       ext4    noatime,nosuid,nodev,noauto_da_alloc,errors=panic,inlinecrypt   latemount,wait,check,quota,reservedsize=128M,formattable,resize,checkpoint=block,fileencryption=aes-256-xts:aes-256-cts:v2,keydirectory=/metadata/vold/metadata_encryption
+
+# Misc
+/dev/block/by-name/para         /misc       emmc    defaults    defaults

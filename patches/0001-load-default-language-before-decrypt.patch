@@ -1,0 +1,27 @@
+diff --git a/partitionmanager.cpp b/partitionmanager.cpp
+index 2766b4c..e49db33 100755
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -3160,7 +3160,8 @@ void TWPartitionManager::Translate_Partition_Display_Names() {
+ 	}
+ 
+ 	// This updates the text on all of the storage selection buttons in the GUI
+-	DataManager::SetBackupFolder();
++	if (android::base::GetProperty(TW_FASTBOOT_MODE_PROP, "0") != "1")
++		DataManager::SetBackupFolder();
+ }
+ 
+ bool TWPartitionManager::Decrypt_Adopted() {
+diff --git a/twrp.cpp b/twrp.cpp
+index eedc581..86e302a 100644
+--- a/twrp.cpp
++++ b/twrp.cpp
+@@ -415,6 +415,8 @@ int main(int argc, char **argv) {
+ 
+ 	// Load up all the resources
+ 	gui_loadResources();
++	PageManager::LoadLanguage(DataManager::GetStrValue("tw_language"));
++	GUIConsole::Translate_Now();
+ 
+ 	std::string value;
+ 	static char charging = ' ';

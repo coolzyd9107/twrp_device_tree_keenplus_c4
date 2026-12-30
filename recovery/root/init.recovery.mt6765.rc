@@ -1,0 +1,68 @@
+on early-init
+    write /sys/module/musb_hdrc/parameters/kernel_init_done 1
+
+on init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller "musb-hdrc"
+    setprop sys.usb.ffs.aio_compat 0
+    export LD_LIBRARY_PATH /system/lib64:/vendor/lib64:/vendor/lib64/hw:/system/lib64/hw
+    mkdir /dev/cpuset/foreground
+
+on property:ro.crypto.state=encrypted && property:ro.crypto.type=file
+    install_keyring
+
+on property:hwservicemanager.ready=true
+    start vendor.keymaster-4-1
+    start vendor.gatekeeper-1-0
+
+on fs
+    # MTK MUSB normal data mode is cmode=1 (0=charge-only, 1=normal USB)
+    write /sys/class/udc/musb-hdrc/device/cmode 1
+    write /config/usb_gadget/g1/bcdUSB 0x0200
+    write /config/usb_gadget/g1/bcdDevice 0x0223
+    write /config/usb_gadget/g1/configs/b.1/MaxPower 500
+    start adbd
+
+on post-fs
+    # Support A/B feature for eMMC boot region
+    symlink /dev/block/mmcblk0boot0 /dev/block/platform/bootdevice/by-name/preloader_a
+    symlink /dev/block/mmcblk0boot1 /dev/block/platform/bootdevice/by-name/preloader_b
+    symlink /dev/block/mmcblk0boot0 /dev/block/by-name/preloader_a
+    symlink /dev/block/mmcblk0boot1 /dev/block/by-name/preloader_b
+
+    start boot-hal-1-2
+
+on boot
+    write /sys/class/udc/musb-hdrc/device/cmode 1
+    start health-hal-2-1
+    start mtk.plpath.utils.link
+    setprop crypto.ready 1
+
+on property:sys.usb.ffs.ready=1
+    write /sys/class/udc/musb-hdrc/device/cmode 1
+
+on property:crypto.ready=1
+    start vendor.keymaster-4-1
+    start vendor.gatekeeper-1-0
+
+on property:twrp.all.users.decrypted=true
+    setprop crypto.ready 0
+    stop vendor.keymaster-4-1
+    stop vendor.gatekeeper-1-0
+
+service vendor.keymaster-4-1 /system/bin/android.hardware.keymaster@4.1-service
+    interface android.hardware.keymaster@4.0::IKeymasterDevice default
+    interface android.hardware.keymaster@4.1::IKeymasterDevice default
+    user root
+    group root drmrpc
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /system/bin/android.hardware.gatekeeper@1.0-service.software
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
+    disabled
+    seclabel u:r:recovery:s0
