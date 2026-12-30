@@ -85,7 +85,7 @@ jobs:
           cp -a "$GITHUB_WORKSPACE/dt" "$TWRP_SRC/device/alps/C4"
           echo "TWRP_SRC=$TWRP_SRC" >> "$GITHUB_ENV"
           echo "DT_SHA=$(git -C "$GITHUB_WORKSPACE/dt" rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
-          echo "OUT_DIR=${GITHUB_WORKSPACE}/out" >> "$GITHUB_ENV"
+          echo "ARTIFACT_OUT=${GITHUB_WORKSPACE}/artifacts" >> "$GITHUB_ENV"
           df -h /
 
       - name: Apply KeenPlus C4 recovery patches
@@ -101,6 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$TWRP_SRC"
+          unset OUT_DIR
           export ALLOW_MISSING_DEPENDENCIES=true
           export LC_ALL=C
           set +u
@@ -109,19 +110,19 @@ jobs:
           mka -j"$(nproc)" bootimage
           set -u
 
-          mkdir -p "$OUT_DIR"
-          BOOT_OUT="$TWRP_SRC/out/target/product/C4/boot.img"
-          CPIO_OUT="$TWRP_SRC/out/target/product/C4/ramdisk-recovery.cpio"
+          mkdir -p "$ARTIFACT_OUT"
+          BOOT_OUT="${OUT:-$TWRP_SRC/out/target/product/C4}/boot.img"
+          CPIO_OUT="${OUT:-$TWRP_SRC/out/target/product/C4}/ramdisk-recovery.cpio"
           test -s "$BOOT_OUT" && test -s "$CPIO_OUT"
           BOOT_SIZE="$(stat -c %s "$BOOT_OUT")"
           echo "Built boot.img: ${BOOT_SIZE} bytes"
           test "$BOOT_SIZE" -eq 33554432
 
-          cp "$BOOT_OUT" "$OUT_DIR/twrp-c4-stock-boot_a.img"
-          zstd -q --ultra -22 -T0 -c "$CPIO_OUT" > "$OUT_DIR/ramdisk-recovery.cpio.zst"
-          (cd "$OUT_DIR" && sha256sum twrp-c4-stock-boot_a.img ramdisk-recovery.cpio.zst > SHA256SUMS.txt)
-          ls -lh "$OUT_DIR"
-          cat "$OUT_DIR/SHA256SUMS.txt"
+          cp "$BOOT_OUT" "$ARTIFACT_OUT/twrp-c4-stock-boot_a.img"
+          zstd -q --ultra -22 -T0 -c "$CPIO_OUT" > "$ARTIFACT_OUT/ramdisk-recovery.cpio.zst"
+          (cd "$ARTIFACT_OUT" && sha256sum twrp-c4-stock-boot_a.img ramdisk-recovery.cpio.zst > SHA256SUMS.txt)
+          ls -lh "$ARTIFACT_OUT"
+          cat "$ARTIFACT_OUT/SHA256SUMS.txt"
 
       - name: Write job summary
         run: |
@@ -137,7 +138,7 @@ jobs:
             echo ""
             echo "### SHA-256 Checksums"
             echo '```text'
-            cat "$OUT_DIR/SHA256SUMS.txt"
+            cat "$ARTIFACT_OUT/SHA256SUMS.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -146,9 +147,9 @@ jobs:
         with:
           name: twrp-c4-stock-${{ env.DT_SHA }}
           path: |
-            ${{ env.OUT_DIR }}/twrp-c4-stock-boot_a.img
-            ${{ env.OUT_DIR }}/ramdisk-recovery.cpio.zst
-            ${{ env.OUT_DIR }}/SHA256SUMS.txt
+            ${{ env.ARTIFACT_OUT }}/twrp-c4-stock-boot_a.img
+            ${{ env.ARTIFACT_OUT }}/ramdisk-recovery.cpio.zst
+            ${{ env.ARTIFACT_OUT }}/SHA256SUMS.txt
           compression-level: 0
           if-no-files-found: error
           retention-days: 30
@@ -172,19 +173,19 @@ jobs:
             echo ""
             echo "### SHA-256"
             echo '```text'
-            cat "$OUT_DIR/SHA256SUMS.txt"
+            cat "$ARTIFACT_OUT/SHA256SUMS.txt"
             echo '```'
           } > "$NOTES"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" \
-              "$OUT_DIR/twrp-c4-stock-boot_a.img" \
-              "$OUT_DIR/ramdisk-recovery.cpio.zst" \
-              "$OUT_DIR/SHA256SUMS.txt" --clobber
+              "$ARTIFACT_OUT/twrp-c4-stock-boot_a.img" \
+              "$ARTIFACT_OUT/ramdisk-recovery.cpio.zst" \
+              "$ARTIFACT_OUT/SHA256SUMS.txt" --clobber
           else
             gh release create "$TAG" \
-              "$OUT_DIR/twrp-c4-stock-boot_a.img" \
-              "$OUT_DIR/ramdisk-recovery.cpio.zst" \
-              "$OUT_DIR/SHA256SUMS.txt" \
+              "$ARTIFACT_OUT/twrp-c4-stock-boot_a.img" \
+              "$ARTIFACT_OUT/ramdisk-recovery.cpio.zst" \
+              "$ARTIFACT_OUT/SHA256SUMS.txt" \
               --title "KeenPlus C4 TWRP (${TAG})" \
               --notes-file "$NOTES"
           fi
