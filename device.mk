@@ -6,6 +6,7 @@ PRODUCT_VIRTUAL_AB_OTA := true
 AB_OTA_PARTITIONS += \
     boot \
     system \
+    system_ext \
     vendor \
     product
 
